@@ -102,6 +102,79 @@ You can now arrange buttons by giving them indices, beginning from the left. Tru
 | paste | string | `mdi:content-paste` | Paste button icon
 | clear | string | `mdi:trash-can-outline` | Clear button icon
 
+## Styling
+
+### Hiding the default buttons
+
+Set `buttons: false` to hide the whole button row. Combine it with `autosave: true` so changes are still saved:
+
+```yaml
+type: custom:lovelace-multiline-text-input-card
+entity: input_text.notes
+buttons: false
+autosave: true
+```
+
+To hide only some buttons, use the `buttons` object:
+
+```yaml
+buttons:
+  save: false
+  clear: false
+  paste: 1
+```
+
+### card-mod
+
+The card works with [card-mod](https://github.com/thomasloven/lovelace-card-mod) 4.x. Since 1.0.9 its styles are in a CSS layer and it keeps a stable render boundary, so normal card-mod rules apply without `prepend: true` or `!important`:
+
+```yaml
+type: custom:lovelace-multiline-text-input-card
+entity: input_text.notes
+card_mod:
+  style: |
+    ha-card {
+      border-radius: 12px;
+    }
+    .textarea {
+      font-family: monospace;
+      font-size: 14px;
+    }
+    .card-buttons {
+      justify-content: flex-start;
+      gap: 8px;
+    }
+    .button {
+      padding: 8px;
+    }
+```
+
+The older card-mod workaround `prepend: true` is still harmless, but no longer needed.
+
+### Styling with `::part`
+
+The card exposes stable parts for styles that live outside its shadow root, for example in a theme or in global CSS:
+
+| Part | Element |
+| --- | --- |
+| `card` | `ha-card` |
+| `header` | card header |
+| `content` | card content |
+| `textarea` | the textarea |
+| `constraints` | min/max character counters |
+| `buttons` | button row |
+| `button` | any button, plus `button-save`, `button-paste`, `button-clear` |
+| `message` | action result message |
+| `icon` | button icon |
+
+```css
+lovelace-multiline-text-input-card::part(textarea) {
+  font-family: monospace;
+}
+```
+
+Card-mod styles are injected inside the card's shadow root, so use the class selectors (`.textarea`, `.button`, ...) there; `::part()` is for styles that live outside the shadow root.
+
 ## Examples
 
 **Don't forget to define your `input_text` or `var` entity in your `configuration.yaml` first! ;)**
@@ -171,3 +244,14 @@ cards:
 ```
 
 ![Screenshot](screenshot_vertical_stack.jpg)
+
+## Development
+
+The distributed `lovelace-multiline-text-input-card.js` is generated from `src/` and bundles [Lit](https://lit.dev). Edit the source in `src/`, then build:
+
+```bash
+npm install
+npm run build
+```
+
+Commit both the source change and the rebuilt `lovelace-multiline-text-input-card.js`.

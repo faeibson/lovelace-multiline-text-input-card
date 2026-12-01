@@ -1,0 +1,17 @@
+{
+  "name": "lovelace-multiline-text-input-card",
+  "version": "1.0.9",
+  "private": true,
+  "type": "module",
+  "description": "A simple lovelace multiline text input card",
+  "license": "MIT",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "lit": "3.3.3"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
