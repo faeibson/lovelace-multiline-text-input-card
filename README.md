@@ -76,6 +76,7 @@ resources:
 | min_lines_displayed | int | `2` | Determines the text field's minimal displayed height (lines/rows) even if it has less content
 | placeholder_text | string | | Placeholder text to be displayed when empty
 | save_on_clear | bool | `false` | Save empty text after pressing the clear button (no effect along with `min_length`)
+| show_character_count | bool | `true` | Show the current/max (and min) character counter below the text field
 | store_as | Array | `[ 'attribute' ]` for `var` entities<br>`[ 'state' ]` for `input_text`  | Choose between `attribute` or `state` or both to store the content
 | store_as_attribute_name | string | `multiline_text_input` | If the card stores contents as entity attribute, specify the desired attribute name. This also means you can store to different attributes of the same entity by using multiple instances of the card, with different `store_as_attribute_name` values
 | title | string | *friendly_name* | The card title - if undefined, falls back to the entity's `friendly_name` attribute. If set to nothing / null (`"title: "` or `"title: null"`), the card header will not be displayed at all
@@ -122,6 +123,26 @@ buttons:
   save: false
   clear: false
   paste: 1
+```
+
+### Hiding the character counter
+
+Set `show_character_count: false` to hide the counter line. The save button still respects `min_length` and `max_length`:
+
+```yaml
+type: custom:lovelace-multiline-text-input-card
+entity: input_text.notes
+show_character_count: false
+```
+
+With card-mod, the same can be done without changing the config:
+
+```yaml
+card_mod:
+  style: |
+    .card-text-constraints {
+      display: none;
+    }
 ```
 
 ### card-mod

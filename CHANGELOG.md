@@ -1,6 +1,10 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## 1.0.10
+- Enhancement: New `show_character_count` option to hide the character counter line below the text field (`true` by default) ([#22])
+- The save button still respects `min_length` and `max_length` when the counter is hidden
+
 ## 1.0.9
 - Fixed: Compatibility with newer Home Assistant versions by bundling Lit instead of borrowing `LitElement`, `html` and `css` from Home Assistant's internal elements ([#21])
 - Fixed: card-mod 4.x compatibility. The card's own styles are now in a CSS layer, so card-mod overrides win without `!important`, and a stable render boundary keeps card-mod's injected element from being removed on re-render. `prepend: true` is no longer required ([#19])
@@ -66,6 +70,7 @@ All notable changes to this project will be documented in this file.
 [#19]: /../../issues/19
 [#20]: /../../pull/20
 [#21]: /../../issues/21
+[#22]: /../../issues/22
 [@adamhun94]: https://github.com/adamhun94
 [@ildar170975]: https://github.com/ildar170975
 [@davidmorton0]: https://github.com/davidmorton0

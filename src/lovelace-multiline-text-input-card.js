@@ -1,6 +1,6 @@
 import { LitElement, html, css } from "lit";
 
-const version = '1.0.9';
+const version = '1.0.10';
 
 const SUPPORTED_ENTITY_DOMAINS = [
 	'input_text',
@@ -165,10 +165,12 @@ class LovelaceMultilineTextInput extends LitElement {
 						>
 							${this.getState()}
 						</textarea>
-						<div class="card-text-constraints flex-row flex-1 space-between" part="constraints">
-							<span class="text-red text-small text-italic info-characters-min"></span>
-							<span class="text-small text-italic info-characters-max"></span>
-						</div>
+						${this.config.show_character_count ? html`
+							<div class="card-text-constraints flex-row flex-1 space-between" part="constraints">
+								<span class="text-red text-small text-italic info-characters-min"></span>
+								<span class="text-small text-italic info-characters-max"></span>
+							</div>
+						` : ''}
 						<div class="card-buttons flex-center w-full" part="buttons">
 							<div class="action-result-message-container text-small opacity-0 invisible" part="message"></div>
 							${this.config.show_buttons ? Object.keys(this.config.buttons_ordered).map(this.renderButton.bind(this)) : null}
@@ -274,48 +276,38 @@ class LovelaceMultilineTextInput extends LitElement {
 	}
 
 	updateCharactersInfoText() {
-		const textLength = this.shadowRoot.querySelector('.textarea').value.length;
+		const textarea = this.shadowRoot?.querySelector('.textarea');
+		if (!textarea) {
+			return;
+		}
+
+		const textLength = textarea.value.length;
 		const saveButton = this.shadowRoot.querySelector('div.button-save');
-		let disableButton = false;
 
-		const maxCharactersInfoText = `${textLength}/${this.config.max_length} max.`;
-		const maxCharactersElem = this.shadowRoot.querySelector('span.info-characters-max');
-		maxCharactersElem.innerHTML = maxCharactersInfoText;
-
-		if (textLength >= this.config.max_length) {
-			maxCharactersElem.classList.add('text-red');
+		let disableButton = textLength > this.config.max_length;
+		if (this.config.min_length > 0 && textLength < this.config.min_length) {
 			disableButton = true;
 		}
-		else {
-			maxCharactersElem.classList.remove('text-red');
-		}
-		if (textLength <= this.config.max_length) {
-			disableButton = false;
-		}
 
-		if (this.config.min_length > 0) {
-			const minCharactersInfoText = `${textLength}/${this.config.min_length} min.`;
-			const minCharactersElem = this.shadowRoot.querySelector('span.info-characters-min');
-			minCharactersElem.innerHTML = minCharactersInfoText;
-
-			if (textLength < this.config.min_length) {
-				minCharactersElem.classList.remove('invisible');
-				disableButton = true;
+		if (this.config.show_character_count) {
+			const maxCharactersElem = this.shadowRoot.querySelector('span.info-characters-max');
+			if (maxCharactersElem) {
+				maxCharactersElem.textContent = `${textLength}/${this.config.max_length} max.`;
+				maxCharactersElem.classList.toggle('text-red', textLength >= this.config.max_length);
 			}
-			else {
-				minCharactersElem.classList.add('invisible');
+
+			if (this.config.min_length > 0) {
+				const minCharactersElem = this.shadowRoot.querySelector('span.info-characters-min');
+				if (minCharactersElem) {
+					minCharactersElem.textContent = `${textLength}/${this.config.min_length} min.`;
+					minCharactersElem.classList.toggle('invisible', textLength >= this.config.min_length);
+				}
 			}
 		}
 
 		if (saveButton) {
-			if (disableButton) {
-				saveButton.classList.add('button-disabled');
-				saveButton.classList.add('text-red');
-			}
-			else {
-				saveButton.classList.remove('button-disabled');
-				saveButton.classList.remove('text-red');
-			}
+			saveButton.classList.toggle('button-disabled', disableButton);
+			saveButton.classList.toggle('text-red', disableButton);
 		}
 	}
 
@@ -494,6 +486,7 @@ class LovelaceMultilineTextInput extends LitElement {
 			title: config.title,
 
 			show_buttons: config.buttons !== false,
+			show_character_count: config.show_character_count !== false,
 
 			actions: Object.assign({}, actions),
 			buttons: Object.assign({}, buttons, config.buttons),
